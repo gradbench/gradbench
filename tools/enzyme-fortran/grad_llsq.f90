@@ -1,5 +1,5 @@
 ! Enzyme reverse mode over the shared Fortran llsq primal (see grad_lse.f90).
-include '../../cpp/gradbench/evals/fortran/llsq.f90'
+include '../../fortran/evals/llsq.f90'
 
 subroutine llsq_enzyme_gradient(n, m, x, xb) bind(c, name="llsq_enzyme_gradient")
   use iso_c_binding, only: c_int, c_double

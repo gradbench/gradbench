@@ -1,5 +1,5 @@
-#include "enzyme_fortran.h"
 #include "gradbench/evals/ode.hpp"
+#include "enzyme_fortran.h"
 #include "gradbench/main.hpp"
 #include <algorithm>
 

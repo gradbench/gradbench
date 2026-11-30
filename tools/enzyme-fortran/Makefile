@@ -1,4 +1,4 @@
-# Enzyme over the shared Fortran primals in cpp/gradbench/evals/fortran,
+# Enzyme over the shared Fortran primals in fortran/evals,
 # using flang with the FlangEnzyme pass plugin. The C++ drivers (JSON I/O and
 # timing) are compiled with $(CXX) and the whole thing is linked with flang.
 #
@@ -15,7 +15,7 @@ CXXFLAGS=-std=c++17 -O3 -Wall -march=native -Wno-unknown-pragmas -I../../cpp
 LDFLAGS=-lstdc++ -lm
 
 EXECUTABLES=lse llsq ode det
-FSRC=../../cpp/gradbench/evals/fortran
+FSRC=../../fortran/evals
 
 all: $(addprefix bin/, $(EXECUTABLES))
 

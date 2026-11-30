@@ -1,7 +1,7 @@
 ! Enzyme reverse mode over the shared Fortran lse primal. The primal is
 ! included so that it is in the same translation unit as the
 ! enzyme_autodiff call, where the flang Enzyme plugin can see its body.
-include '../../cpp/gradbench/evals/fortran/lse.f90'
+include '../../fortran/evals/lse.f90'
 
 subroutine lse_enzyme_gradient(n, x, xb) bind(c, name="lse_enzyme_gradient")
   use iso_c_binding, only: c_int, c_double

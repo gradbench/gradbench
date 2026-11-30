@@ -1,5 +1,5 @@
 // Gradients computed by Enzyme over the shared Fortran primals
-// (cpp/gradbench/evals/fortran), see grad_*.f90. All arguments are by
+// (fortran/evals), see grad_*.f90. All arguments are by
 // reference, as in Fortran; output adjoints must be zeroed by the caller.
 #pragma once
 

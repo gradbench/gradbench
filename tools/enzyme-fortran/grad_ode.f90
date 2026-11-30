@@ -2,7 +2,7 @@
 ! The gradient is that of the last component of the final state. yf must be
 ! enzyme_dup, not enzyme_dupnoneed: the primal reads yf between steps, and
 ! with dupnoneed Enzyme may drop those stores (wrong gradient).
-include '../../cpp/gradbench/evals/fortran/ode.f90'
+include '../../fortran/evals/ode.f90'
 
 subroutine ode_enzyme_gradient(n, xi, xib, s) bind(c, name="ode_enzyme_gradient")
   use iso_c_binding, only: c_int, c_double

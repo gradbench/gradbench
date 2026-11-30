@@ -1,5 +1,5 @@
 ! Enzyme reverse mode over the shared Fortran det primal (see grad_lse.f90).
-include '../../cpp/gradbench/evals/fortran/det.f90'
+include '../../fortran/evals/det.f90'
 
 subroutine det_enzyme_gradient(ell, a, ab) bind(c, name="det_enzyme_gradient")
   use iso_c_binding, only: c_int, c_double

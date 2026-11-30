@@ -39,6 +39,7 @@ ENV LD_LIBRARY_PATH=/opt/enzyme/lib
 
 # Download C++ dependencies.
 COPY cpp cpp
+COPY fortran fortran
 RUN make -C cpp
 
 # `COPY` the rest of the files.
