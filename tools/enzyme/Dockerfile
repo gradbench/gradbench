@@ -1,5 +1,5 @@
 FROM debian:trixie
-ARG ENZYME_VER=0.0.298
+ARG ENZYME_VER=0.0.312
 WORKDIR /gradbench
 
 # Install build dependencies.
