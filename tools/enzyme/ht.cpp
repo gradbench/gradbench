@@ -6,7 +6,7 @@
 // Number of Jacobian columns computed per forward pass, using Enzyme's vector
 // (batched) forward mode. The shadow of each argument holds W tangents, stored
 // one after the other with a stride of the argument's size.
-constexpr int W = 7;
+constexpr int W = 4;
 
 void ht_objective_complicated(const double* const theta, const double* const us,
                               const ht::DataLightMatrix* data, double* err) {
