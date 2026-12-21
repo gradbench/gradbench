@@ -24,9 +24,9 @@ def main():
     args = parser.parse_args()
 
     # It is very difficult to restrict Jax to a single thread, but we
-    # can at least pin ourselves to the first CPU.
+    # can at least pin ourselves to the first CPU we are allowed to use.
     if not args.multithreaded:
-        os.sched_setaffinity(os.getpid(), [0])
+        os.sched_setaffinity(0, [min(os.sched_getaffinity(0))])
 
     for line in sys.stdin:
         message = json.loads(line)

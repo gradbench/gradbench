@@ -52,13 +52,17 @@ def prepare_input(input):
     return (np.array(input["x"], dtype=np.float64), input["s"])
 
 
-@wrap.multiple_runs(pre=prepare_input, post=lambda x: x.tolist())
+@wrap.multiple_runs(
+    pre=prepare_input, post=lambda x: x.tolist(), sync=jax.block_until_ready
+)
 def primal(input):
     x, s = input
     return ode(x, s)
 
 
-@wrap.multiple_runs(pre=prepare_input, post=lambda x: x.tolist())
+@wrap.multiple_runs(
+    pre=prepare_input, post=lambda x: x.tolist(), sync=jax.block_until_ready
+)
 def gradient(input):
     x, s = input
     return grad_ode(x, s)

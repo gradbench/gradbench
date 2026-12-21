@@ -36,13 +36,15 @@ def prepare_input(input):
     return (np.array(input["x"], dtype=np.float64), input["n"])
 
 
-@wrap.multiple_runs(pre=prepare_input, post=float)
+@wrap.multiple_runs(pre=prepare_input, post=float, sync=jax.block_until_ready)
 def primal(input):
     x, n = input
     return llsq(x, n)
 
 
-@wrap.multiple_runs(pre=prepare_input, post=lambda x: x.tolist())
+@wrap.multiple_runs(
+    pre=prepare_input, post=lambda x: x.tolist(), sync=jax.block_until_ready
+)
 def gradient(input):
     x, n = input
     return grad_llsq(x, n)

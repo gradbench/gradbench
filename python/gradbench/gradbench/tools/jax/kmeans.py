@@ -25,14 +25,16 @@ def prepare_input(input):
     return points, centroids
 
 
-@wrap.multiple_runs(pre=prepare_input, post=float)
+@wrap.multiple_runs(pre=prepare_input, post=float, sync=jax.block_until_ready)
 @jit
 def cost(input):
     points, centroids = input
     return costfun(points, centroids)
 
 
-@wrap.multiple_runs(pre=prepare_input, post=lambda x: x.tolist())
+@wrap.multiple_runs(
+    pre=prepare_input, post=lambda x: x.tolist(), sync=jax.block_until_ready
+)
 @jit
 def dir(input):
     points, centroids = input
