@@ -144,21 +144,20 @@ function jacobian(theta, us, points, verts, model, structure)
     n_theta = length(theta)
     n_us = structure.complicated ? 2 : 0
 
-    function directional_derivative(seed)
-        dtheta = seed[(n_us + 1):end]
-        dus = structure.complicated ? one.(us) .* transpose(seed[1:2]) : zero(us)
-        return only(
-            Enzyme.autodiff(
-                Forward, objective,
-                Duplicated(theta, dtheta), Duplicated(us, dus),
-                Const(points), Const(verts), Const(model), Const(structure)
-            )
-        )
-    end
-
     n = n_us + n_theta
-    seeds = traced(Float64.((1:n) .== transpose(1:n)))
-    J = mapslices(directional_derivative, seeds; dims = 1)
+    seeds = Float64.((1:n) .== transpose(1:n))
+    dthetas = ntuple(i -> traced(seeds[(n_us + 1):end, i]), n)
+    duss = ntuple(n) do i
+        structure.complicated ? one.(us) .* transpose(traced(seeds[1:2, i])) : zero(us)
+    end
+    tangents = only(
+        Enzyme.autodiff(
+            Forward, objective,
+            BatchDuplicated(theta, dthetas), BatchDuplicated(us, duss),
+            Const(points), Const(verts), Const(model), Const(structure)
+        )
+    )
+    J = reduce(hcat, values(tangents))
     return permutedims(J, (2, 1))
 end
 
