@@ -37,7 +37,7 @@ def prepare(input):
     return jaxify(**input)
 
 
-@wrap.multiple_runs(pre=prepare, post=float)
+@wrap.multiple_runs(pre=prepare, post=float, sync=jax.block_until_ready)
 def objective(input):
     fixed, independent = input
     return obj(independent, **fixed)
@@ -55,7 +55,7 @@ def postprocess(input):
     return listify(**input)
 
 
-@wrap.multiple_runs(pre=prepare, post=postprocess)
+@wrap.multiple_runs(pre=prepare, post=postprocess, sync=jax.block_until_ready)
 def jacobian(input):
     fixed, independent = input
     return jac(independent, **fixed)
