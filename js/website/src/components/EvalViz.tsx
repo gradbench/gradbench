@@ -24,6 +24,7 @@ const colors = {
   "mooncake-jl": "#9558b2",
   ocaml: "#c24f1e",
   pytorch: "#ee4c2c",
+  "reactant-jl": "#e0218a",
   "reversediff-jl": "#cb3c33",
   scilean: "#5c123a",
   tapenade: "#047f01",
