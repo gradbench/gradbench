@@ -46,8 +46,8 @@ function run(params)
     mod = DISPATCH_TABLE[params["module"]]
     func = mod[params["function"]]
     input = params["input"]
-    min_runs = input isa Dict ? get(input, "min_runs", 1) : 1
-    min_seconds = input isa Dict ? get(input, "min_seconds", 0) : 0
+    min_runs = input isa AbstractDict ? get(input, "min_runs", 1) : 1
+    min_seconds = input isa AbstractDict ? get(input, "min_seconds", 0) : 0
     @assert min_runs > 0
 
     timings = Any[]
