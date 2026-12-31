@@ -67,17 +67,16 @@ jobs:
         uses: ./.github/actions/cli
       - name: Build eval Docker image
         run: |
-          gradbench repo build-eval --platform linux/amd64,linux/arm64 ${{ matrix.eval }}
+          .github/retry 2 gradbench repo build-eval --platform linux/amd64,linux/arm64 ${{ matrix.eval }}
       - name: Tag eval Docker image
         run: docker tag $IMAGE $IMAGE:$TAG
       - name: Login to GitHub Container registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          .github/retry 4 bash -c 'docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GHCR_TOKEN"'
       - name: Push eval Docker image to GitHub Container registry
-        run: docker push --all-tags $IMAGE
+        run: .github/retry 4 docker push --all-tags $IMAGE
       - name: Serialize eval Docker image
         run: docker save --output eval-${{ matrix.eval }}.tar $IMAGE
       - name: Upload eval Docker image as artifact
@@ -110,20 +109,19 @@ jobs:
       - name: Build tool Docker image
         if: ${{ matrix.cross }}
         run: |
-          gradbench repo build-tool --platform linux/amd64,linux/arm64 ${{ matrix.tool }}
+          .github/retry 2 gradbench repo build-tool --platform linux/amd64,linux/arm64 ${{ matrix.tool }}
       - name: Build x86-only Docker image as a fallback
         if: ${{ !matrix.cross }}
-        run: gradbench repo build-tool ${{ matrix.tool }}
+        run: .github/retry 2 gradbench repo build-tool ${{ matrix.tool }}
       - name: Tag tool Docker image
         run: docker tag $IMAGE $IMAGE:$TAG
       - name: Login to GitHub Container registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          .github/retry 4 bash -c 'docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GHCR_TOKEN"'
       - name: Push tool Docker image to GitHub Container registry
-        run: docker push --all-tags $IMAGE
+        run: .github/retry 4 docker push --all-tags $IMAGE
       - name: Serialize tool Docker image
         run: docker save --output tool-${{ matrix.tool }}.tar $IMAGE
       - name: Upload tool Docker image as artifact
@@ -178,7 +176,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run download ${{ github.run_id }} --dir artifacts --pattern 'run-*'
+          .github/retry 3 bash -c "rm -rf artifacts && gh run download ${{ github.run_id }} --dir artifacts --pattern 'run-*'"
       - name: Flatten log directory structure
         run: gradbench log flatten artifacts -o run
       - name: Checkout nightly stats branch
@@ -211,10 +209,10 @@ jobs:
         run: |
           git add .
           git commit --allow-empty -m "Nightly stats on $DATE for commit $GITHUB_SHA"
-          git push -f origin HEAD
+          "$GITHUB_WORKSPACE/.github/retry" 3 git push -f origin HEAD
           git tag "nightly-$DATE"
-          git push origin "nightly-$DATE"
+          "$GITHUB_WORKSPACE/.github/retry" 3 git push origin "nightly-$DATE"
       - name: Update nightly branch
         run: |
           git checkout -B nightly
-          git push origin nightly --force
+          .github/retry 3 git push origin nightly --force

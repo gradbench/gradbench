@@ -45,11 +45,11 @@ jobs:
       - name: Install CLI from artifact
         uses: ./.github/actions/cli
       - name: Install npm dependencies
-        run: nix develop --command bun install
+        run: .github/retry 3 nix develop --command bun install
       - name: Install runic
         run:
-          nix develop --command julia --startup-file=no --project=. -e 'using
-          Pkg; Pkg.instantiate()'
+          .github/retry 3 nix develop --command julia --startup-file=no
+          --project=. -e 'using Pkg; Pkg.instantiate()'
       - name: Lint
         run: nix develop --command gradbench repo lint
 
@@ -62,7 +62,7 @@ jobs:
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
       - name: Install npm dependencies
-        run: bun install
+        run: .github/retry 3 bun install
       - name: Build website
         run: bun run --filter=@gradbench/website build
       - name: Upload website artifact
@@ -131,7 +131,7 @@ jobs:
         uses: ./.github/actions/cli
       - name: Build eval Docker image
         run: |
-          gradbench repo build-eval --platform linux/amd64,linux/arm64 ${{ matrix.eval }}
+          .github/retry 2 gradbench repo build-eval --platform linux/amd64,linux/arm64 ${{ matrix.eval }}
       - name: Serialize eval Docker image
         run: |
           docker save --output eval-${{ matrix.eval }}.tar ghcr.io/gradbench/eval-${{ matrix.eval }}
@@ -158,7 +158,7 @@ jobs:
       - name: Install CLI from artifact
         uses: ./.github/actions/cli
       - name: Build tool Docker image
-        run: gradbench repo build-tool ${{ matrix.tool }}
+        run: .github/retry 2 gradbench repo build-tool ${{ matrix.tool }}
       - name: Serialize tool Docker image
         run: |
           docker save --output tool-${{ matrix.tool }}.tar ghcr.io/gradbench/tool-${{ matrix.tool }}
@@ -214,7 +214,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run download ${{ github.run_id }} --dir artifacts --pattern 'run-*'
+          .github/retry 3 bash -c "rm -rf artifacts && gh run download ${{ github.run_id }} --dir artifacts --pattern 'run-*'"
       - name: Flatten log directory structure
         run: gradbench log flatten artifacts -o run
       - name: Checkout stats branch
@@ -250,7 +250,8 @@ jobs:
       - name: Push to stats branch
         continue-on-error: true
         working-directory: stats
-        run: git push -f origin HEAD
+        run: |
+          "$GITHUB_WORKSPACE/.github/retry" 3 git push -f origin HEAD
       - name: Comment on PR
         if: github.event_name == 'pull_request'
         continue-on-error: true
@@ -286,4 +287,4 @@ jobs:
       - name: Build tool Docker image
         if: ${{ matrix.cross }}
         run: |
-          gradbench repo build-tool --platform linux/amd64,linux/arm64 ${{ matrix.tool }}
+          .github/retry 2 gradbench repo build-tool --platform linux/amd64,linux/arm64 ${{ matrix.tool }}

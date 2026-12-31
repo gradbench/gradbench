@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#
+# Run a command, retrying with exponential backoff if it fails.
+#
+# Usage: .github/retry ATTEMPTS COMMAND [ARG]...
+#
+# This is for steps that depend on the network, as we have found that GitHub's
+# infrastructure is often a bit flaky. Do not use it for tests or benchmark
+# runs, where a retry could hide a real problem. The command must be idempotent.
+
+set -u
+
+attempts=$1
+shift
+delay=${RETRY_DELAY:-15}
+
+for ((attempt = 1; ; attempt++)); do
+  "$@" && exit 0
+  code=$?
+  if ((attempt >= attempts)); then
+    exit "$code"
+  fi
+  echo "::warning::Attempt $attempt of $attempts failed with exit code $code; retrying in ${delay}s: $1" >&2
+  sleep "$delay"
+  delay=$((delay * 2))
+done
